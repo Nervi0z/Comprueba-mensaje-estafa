@@ -130,6 +130,7 @@
     <p id="veredicto"></p>
     <p id="frase"></p>
     <p id="puntos"></p>
+    <p id="aviso-limites" style="text-align:left; font-size:1.2rem; background:#fff; border:2px solid #999; border-radius:12px; padding:12px 14px;">Esto es solo una ayuda, no una garantía: un mensaje puede parecer limpio y ser una estafa. Si tienes dudas, no abras nada y llama gratis al 017.</p>
     <ul id="senales"></ul>
     <h2 id="titulo-enlaces" style="display:none; font-size:1.5rem; text-align:left; margin:22px 0 0;">🔗 Enlaces encontrados en el mensaje</h2>
     <p id="nota-enlaces" style="display:none; text-align:left; font-size:1.2rem;">La herramienta lee los enlaces como texto y <strong>nunca los abre</strong>. Esto es lo que dice cada uno:</p>
@@ -443,10 +444,18 @@ if (typeof document !== "undefined") {
       btn.addEventListener("click", function () {
         window.open("https://nervi0z.github.io/Comprueba-enlace-phishing/?url=" + encodeURIComponent(a.enlace), "_blank");
       });
+      var btnGoogle = document.createElement("button");
+      btnGoogle.type = "button";
+      btnGoogle.className = "btn-enlace";
+      btnGoogle.textContent = "🛡️ COMPROBAR EN GOOGLE SAFE BROWSING";
+      btnGoogle.addEventListener("click", function () {
+        window.open("https://transparencyreport.google.com/safe-browsing/search?url=" + encodeURIComponent(a.enlace), "_blank");
+      });
       li.appendChild(titulo);
       li.appendChild(dom);
       li.appendChild(mot);
       li.appendChild(btn);
+      li.appendChild(btnGoogle);
       enlacesEl.appendChild(li);
     });
   }
