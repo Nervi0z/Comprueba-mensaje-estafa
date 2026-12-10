@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Es una estafa este mensaje? — Comprueba antes de abrir nada</title>
+<meta name="description" content="Pega un mensaje sospechoso de WhatsApp, SMS o correo y comprueba si es una estafa. Sin abrir ningún enlace. Todo se analiza en tu navegador, nada se envía a ningún servidor.">
+<style>
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f2f2f2;
+    color: #111;
+    line-height: 1.5;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; }
+  header { text-align: center; padding: 12px 0 4px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+  .sub { font-size: 1.25rem; margin: 0 0 8px; }
+  .aviso {
+    background: #fff3cd;
+    border: 3px solid #d9a400;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-align: center;
+    margin: 16px 0;
+  }
+  label { display: block; font-size: 1.3rem; font-weight: bold; margin: 18px 0 8px; }
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    padding: 14px;
+    border: 3px solid #555;
+    border-radius: 14px;
+    background: #fff;
+    color: #111;
+    resize: vertical;
+  }
+  textarea:focus { outline: 4px solid #0b7a3e; outline-offset: 2px; }
+  button {
+    font-family: inherit;
+    font-size: 1.4rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    padding: 18px 20px;
+    width: 100%;
+    margin-top: 14px;
+    min-height: 72px;
+  }
+  button:focus { outline: 4px solid #111; outline-offset: 2px; }
+  #btnPegar { background: #e8e8e8; color: #111; border: 3px solid #555; }
+  #btnComprobar { background: #0b7a3e; color: #fff; font-size: 1.7rem; min-height: 96px; }
+  #btnComprobar:active { background: #095c2f; }
+  .ejemplos { margin-top: 22px; }
+  .ejemplos p { font-size: 1.2rem; font-weight: bold; margin: 0 0 6px; }
+  .ejemplos button {
+    background: #fff;
+    color: #0b3d91;
+    border: 3px solid #0b3d91;
+    font-size: 1.2rem;
+    min-height: 64px;
+  }
+  #resultado { display: none; margin-top: 26px; border-radius: 18px; padding: 22px 18px; text-align: center; }
+  #resultado.peligro { display: block; background: #fde8e8; border: 4px solid #c81e1e; }
+  #resultado.cuidado { display: block; background: #fff4d6; border: 4px solid #b7791f; }
+  #resultado.seguro { display: block; background: #e6f4ea; border: 4px solid #0b7a3e; }
+  #veredicto { font-size: 3rem; font-weight: 900; line-height: 1.1; margin: 0; }
+  #resultado.peligro #veredicto { color: #a50e0e; }
+  #resultado.cuidado #veredicto { color: #7c4a00; }
+  #resultado.seguro #veredicto { color: #0b7a3e; }
+  #frase { font-size: 1.5rem; font-weight: bold; margin: 12px 0 4px; }
+  #puntos { font-size: 1.2rem; margin: 6px 0 0; }
+  #senales { text-align: left; margin: 18px 0 0; padding: 0; list-style: none; }
+  #senales li {
+    background: #fff;
+    border: 2px solid #999;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+  }
+  #consejos { text-align: left; margin: 18px 0 0; padding: 0; list-style: none; }
+  #consejos li { font-size: 1.25rem; margin-bottom: 8px; }
+  #consejos li::before { content: "✔ "; font-weight: bold; }
+  #btnLimpiar { background: #e8e8e8; color: #111; border: 3px solid #555; }
+  #btnWhatsapp { background: #25d366; color: #063; }
+  #ayuda017 { display: none; margin-top: 22px; }
+  #btn017 {
+    display: block;
+    background: #0b3d91;
+    color: #fff;
+    font-size: 1.7rem;
+    font-weight: 900;
+    text-decoration: none;
+    border-radius: 16px;
+    padding: 20px 16px;
+    min-height: 96px;
+    line-height: 1.25;
+  }
+  #btn017:focus { outline: 4px solid #111; outline-offset: 2px; }
+  #ayuda017 p { font-size: 1.3rem; font-weight: bold; margin: 12px 0 0; }
+  #btn017pie {
+    display: inline-block;
+    background: #0b3d91;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-top: 6px;
+  }
+  footer { text-align: center; font-size: 1.1rem; color: #333; margin-top: 28px; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>¿Es una estafa este mensaje?</h1>
+    <p class="sub">Pega el mensaje sospechoso y compruébalo <strong>antes de abrir ningún enlace</strong>.</p>
+  </header>
+
+  <div class="aviso">⚠️ Nunca abras los enlaces de un mensaje sospechoso. Primero pégalo aquí y compruébalo.</div>
+
+  <label for="mensaje">Pega aquí el mensaje entero, tal como te llegó</label>
+  <textarea id="mensaje" placeholder="Pega aquí el mensaje entero, tal como te llegó"></textarea>
+
+  <button id="btnPegar" type="button">📋 PEGAR EL MENSAJE</button>
+  <button id="btnComprobar" type="button">COMPROBAR SI ES UNA ESTAFA</button>
+
+  <div class="ejemplos">
+    <p>¿Quieres probar? Toca un ejemplo:</p>
+    <button type="button" data-ejemplo="paqueteria">📦 Ejemplo: mensaje de paquetería</button>
+    <button type="button" data-ejemplo="banco">🏦 Ejemplo: mensaje de un banco</button>
+    <button type="button" data-ejemplo="legitimo">✅ Ejemplo: mensaje normal y seguro</button>
+  </div>
+
+  <section id="resultado" aria-live="polite">
+    <p id="veredicto"></p>
+    <p id="frase"></p>
+    <p id="puntos"></p>
+    <ul id="senales"></ul>
+    <ul id="consejos"></ul>
+    <div id="ayuda017">
+      <a id="btn017" href="tel:017">📞 ¿TIENES DUDAS? LLAMA GRATIS AL 017</a>
+      <p>Línea de ayuda en ciberseguridad del INCIBE. Gratis y confidencial, todos los días de 8:00 a 23:00. Te ayudan con cualquier duda.</p>
+    </div>
+  </section>
+
+  <button id="btnLimpiar" type="button">🗑️ BORRAR Y EMPEZAR DE NUEVO</button>
+  <button id="btnWhatsapp" type="button">💬 COMPARTIR POR WHATSAPP</button>
+
+  <footer>
+    <p><strong>Todo se analiza en tu móvil o en tu ordenador.</strong></p>
+    <p>Nada de lo que pegas se envía a ningún servidor. Esta herramienta nunca abre los enlaces: solo los lee como texto.</p>
+    <p>¿Tienes dudas con un mensaje? <a id="btn017pie" href="tel:017">📞 Llama gratis al 017</a></p>
+    <p>Línea de ayuda en ciberseguridad del INCIBE. Gratis y confidencial, todos los días de 8:00 a 23:00.</p>
+    <p>Hecha por Miguel Alameda (Nervi0z).</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------- Datos ----------
+var ACORTADORES = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "cutt.ly", "rb.gy", "rebrand.ly", "s.id", "shorturl.at", "shorte.st", "buff.ly", "t.ly", "tiny.cc"];
+var TLD_SOSPECHOSOS = [".xyz", ".top", ".click", ".ru", ".tk", ".ml", ".gq", ".cf", ".buzz", ".online", ".site", ".fun"];
+// Marcas conocidas y sus webs oficiales. Si el mensaje dice ser de una marca
+// pero el enlace no lleva a su web oficial, es una señal muy grave.
+var MARCAS = [
+  { nombre: "Correos", claves: ["correos"], oficiales: ["correos.es"] },
+  { nombre: "SEUR", claves: ["seur"], oficiales: ["seur.com"] },
+  { nombre: "MRW", claves: ["mrw"], oficiales: ["mrw.es"] },
+  { nombre: "DHL", claves: ["dhl"], oficiales: ["dhl.com"] },
+  { nombre: "GLS", claves: ["gls"], oficiales: ["gls-spain.es", "gls-group.com"] },
+  { nombre: "BBVA", claves: ["bbva"], oficiales: ["bbva.es", "bbva.com"] },
+  { nombre: "Banco Santander", claves: ["santander"], oficiales: ["santander.es", "bancosantander.es"] },
+  { nombre: "CaixaBank", claves: ["caixabank", "la caixa"], oficiales: ["caixabank.es"] },
+  { nombre: "ING", claves: ["ing"], oficiales: ["ing.es"] },
+  { nombre: "Banco Sabadell", claves: ["sabadell"], oficiales: ["bancsabadell.com"] },
+  { nombre: "Hacienda", claves: ["hacienda", "agencia tributaria"], oficiales: ["agenciatributaria.es", "sede.agenciatributaria.gob.es"] },
+  { nombre: "la DGT", claves: ["dgt", "dirección general de tráfico", "direccion general de trafico"], oficiales: ["dgt.es"] },
+  { nombre: "Amazon", claves: ["amazon"], oficiales: ["amazon.es", "amazon.com"] },
+  { nombre: "PayPal", claves: ["paypal"], oficiales: ["paypal.com", "paypal.es"] },
+  { nombre: "Netflix", claves: ["netflix"], oficiales: ["netflix.com"] },
+  { nombre: "Bizum", claves: ["bizum"], oficiales: ["bizum.es"] },
+  { nombre: "la Seguridad Social", claves: ["seguridad social"], oficiales: ["seg-social.es"] },
+  { nombre: "Iberdrola", claves: ["iberdrola"], oficiales: ["iberdrola.es"] },
+  { nombre: "Endesa", claves: ["endesa"], oficiales: ["endesa.com"] }
+];
+var PALABRAS_URGENCIA = [
+  "urgente", "inmediatamente", "ahora mismo", "caduca", "caducará", "caducara",
+  "bloqueada", "bloqueado", "bloquear", "suspendida", "suspendido", "suspender",
+  "multa", "reembolso", "verifica ahora", "verificar ahora", "acción requerida",
+  "accion requerida", "último aviso", "ultimo aviso", "24 horas", "48 horas",
+  "de lo contrario", "perderás", "perderas", "cuenta será cerrada", "cuenta sera cerrada",
+  "actúa ahora", "actua ahora", "plazo", "vence hoy", "hoy mismo", "hemos detectado",
+  "acceso no autorizado", "intento de acceso", "actividad sospechosa", "movimiento sospechoso"
+];
+var PETICIONES_DATOS = [
+  "contraseña", "contrasena", "pin", "código de verificación", "codigo de verificacion",
+  "verifica tu cuenta", "verifica tu identidad", "código sms", "tarjeta", "número de tarjeta", "numero de tarjeta", "cuenta bancaria",
+  "iban", "dni", "introduce tus datos", "facilita tus datos", "confirma tus datos",
+  "actualiza tus datos", "verifica tu identidad", "haz clic aquí", "haz click aqui",
+  "pulsa aquí", "pulsa aqui", "paga ahora", "paga aquí", "paga aqui", "pagar",
+  "realiza el pago", "transferencia",
+  "envía dinero", "envia dinero", "pago pendiente", "pago rechazado"
+];
+var FALTAS_TIPICAS = [
+  "verifice su cuenta", "su cuenta sera", "estimado cliente,", "atencion:",
+  "atención:", "debe de verificar", "haga clic en el siguiente enlace",
+  "su paquete esta", "su paquete está retenido", "pago fallido"
+];
+
+var EJEMPLOS = {
+  paqueteria: "Correos: Su paquete no ha podido ser entregado. Debe pagar 1,99€ de gastos de envío en las próximas 24 horas o será devuelto. Verifique ahora en http://correos-envio-seguro.xyz/entrega?id=88412",
+  banco: "BBVA: Su cuenta ha sido bloqueada por seguridad. Debe verificar su identidad inmediatamente o su cuenta será cerrada. Introduzca sus datos y su contraseña en https://bbva-seguridad-online.top/verificar",
+  legitimo: "Hola, te recordamos tu cita con el médico el jueves 18 de diciembre a las 10:30 en el centro de salud. Si no puedes venir, llama al centro para cambiarla. Un saludo."
+};
+
+// ---------- Utilidades ----------
+function extraerEnlaces(texto) {
+  var encontrados = texto.match(/https?:\/\/[^\s<>"')]+/gi) || [];
+  var conWww = texto.match(/(?:^|[\s("'])((?:www\.)[a-z0-9-]+\.[a-z]{2,}[^\s<>"')]*)/gi) || [];
+  return encontrados.concat(conWww.map(function (m) { return m.trim(); }));
+}
+function dominioDe(enlace) {
+  var limpio = enlace.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+  return limpio.split(/[/:?#]/)[0].toLowerCase();
+}
+function contiene(texto, palabra) {
+  return texto.indexOf(palabra) !== -1;
+}
+
+// ---------- Análisis (función pura, sin tocar la página) ----------
+function analizarMensaje(textoOriginal) {
+  var texto = (textoOriginal || "").toLowerCase();
+  var senales = [];
+  var puntos = 0;
+
+  function suma(n, frase) {
+    puntos += n;
+    senales.push(frase);
+  }
+
+  if (!texto.trim()) {
+    return { puntos: 0, senales: ["Pega primero el mensaje que te llegó."], vacio: true };
+  }
+
+  var enlaces = extraerEnlaces(textoOriginal);
+  var dominios = enlaces.map(dominioDe);
+
+  // 1. Enlaces acortados: no se ve a dónde llevan.
+  var acortados = dominios.filter(function (d) {
+    return ACORTADORES.some(function (a) { return d === a || d.endsWith("." + a); });
+  });
+  if (acortados.length) {
+    suma(2, "El mensaje trae un enlace acortado (" + acortados[0] + "): no se ve a dónde lleva, y eso es típico de estafa.");
+  }
+
+  // 2. Enlaces http sin seguridad (sin la "s" de https).
+  var inseguros = enlaces.filter(function (e) { return /^http:\/\//i.test(e); });
+  if (inseguros.length) {
+    suma(2, "El enlace no es seguro: empieza por http y no por https. Las webs de verdad de bancos y empresas usan https.");
+  }
+
+  // 3. Enlaces con dirección IP o con @ (trucos para esconder la web real).
+  dominios.forEach(function (d) {
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(d)) {
+      suma(3, "El enlace lleva números en vez de un nombre de web (por ejemplo 185.23.41.9). Eso es típico de estafa.");
+    }
+  });
+  if (enlaces.some(function (e) { return e.indexOf("@") !== -1; })) {
+    suma(2, "El enlace tiene una @ dentro: es un truco para esconder la web verdadera.");
+  }
+
+  // 4. Terminaciones de web raras en los enlaces.
+  dominios.forEach(function (d) {
+    TLD_SOSPECHOSOS.forEach(function (tld) {
+      var t = tld.trim();
+      if (d.endsWith(t)) {
+        suma(1, "El enlace termina en " + t + ", una terminación muy usada en páginas falsas.");
+      }
+    });
+  });
+
+  // 5. Dice ser de una empresa conocida, pero el enlace no es su web oficial.
+  MARCAS.forEach(function (marca) {
+    var menciona = marca.claves.some(function (c) { return contiene(texto, c); });
+    if (!menciona) return;
+    if (!enlaces.length) return;
+    var oficial = dominios.some(function (d) {
+      return marca.oficiales.some(function (o) { return d === o || d.endsWith("." + o); });
+    });
+    if (!oficial) {
+      suma(3, "Dice ser de " + marca.nombre + ", pero el enlace NO lleva a su página oficial (" + marca.oficiales[0] + "). Es una imitación.");
+    }
+  });
+
+  // 6. Palabras que meten prisa.
+  var urgencias = PALABRAS_URGENCIA.filter(function (p) { return contiene(texto, p); });
+  if (urgencias.length >= 2) {
+    suma(2, "Este mensaje te mete prisa (" + urgencias.slice(0, 2).join(", ") + "): eso es típico de estafa, quieren que actúes sin pensar.");
+  } else if (urgencias.length === 1) {
+    suma(1, "Este mensaje te mete prisa (" + urgencias[0] + "): las estafas siempre quieren que actúes rápido, sin pensar.");
+  }
+
+  // 7. Pide datos, contraseñas o dinero.
+  var peticiones = PETICIONES_DATOS.filter(function (p) { return contiene(texto, p); });
+  if (peticiones.length) {
+    suma(3, "El mensaje te pide datos, una contraseña o un pago (" + peticiones.slice(0, 2).join(", ") + "). Ningún banco ni empresa seria te pide eso por mensaje.");
+  }
+
+  // 8. Números de teléfono sospechosos.
+  var telefonos = textoOriginal.match(/(\+?\d[\d\s]{7,}\d)/g) || [];
+  var sospechosos = telefonos.filter(function (t) {
+    var digitos = t.replace(/\D/g, "");
+    return digitos.length >= 9 && !/^(\+?34)?(91|93|900|901|902|910|912|93)/.test(digitos);
+  });
+  if (sospechosos.length && /llama|whatsapp|contacta|escribe/.test(texto)) {
+    suma(1, "Te pide que llames o escribas a un número de teléfono. Antes de hacerlo, comprueba que ese número es de la empresa de verdad.");
+  }
+
+  // 9. Errores de ortografía típicos de mensajes falsos.
+  var faltas = FALTAS_TIPICAS.filter(function (f) { return contiene(texto, f); });
+  var gritos = (textoOriginal.match(/!/g) || []).length >= 3;
+  var mayusculas = textoOriginal.length > 40 && (textoOriginal.replace(/[^A-ZÁÉÍÓÚÑ]/g, "").length / textoOriginal.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, "").length) > 0.6;
+  if (faltas.length) {
+    suma(1, "El mensaje tiene frases raras o mal escritas, como si lo hubieran traducido con un programa. Las empresas serias cuidan mucho sus mensajes.");
+  } else if (gritos || mayusculas) {
+    suma(1, "El mensaje usa muchas exclamaciones o está escrito TODO EN MAYÚSCULAS para asustarte. Eso también es típico de estafa.");
+  }
+
+  // 10. Tiene enlace pero no dice quién lo envía.
+  if (enlaces.length && !MARCAS.some(function (m) { return m.claves.some(function (c) { return contiene(texto, c); }); })) {
+    suma(1, "El mensaje trae un enlace pero no dice claramente quién lo envía. Desconfía de los enlaces sin remitente claro.");
+  }
+
+  // 11. Muchos enlaces en un mensaje corto.
+  if (enlaces.length >= 3) {
+    suma(1, "El mensaje trae muchos enlaces. Los mensajes normales casi nunca traen tantos.");
+  }
+
+  if (puntos > 10) puntos = 10;
+
+  var veredicto, frase;
+  if (puntos >= 6) {
+    veredicto = "PELIGRO";
+    frase = "No abras ningún enlace. Borra el mensaje.";
+  } else if (puntos >= 3) {
+    veredicto = "CUIDADO";
+    frase = "No abras ningún enlace hasta estar seguro. Pregunta a un familiar.";
+  } else {
+    veredicto = "PARECE SEGURO";
+    frase = "No se ve nada raro, pero sigue sin abrir enlaces que no esperabas.";
+  }
+  if (!senales.length) {
+    senales.push("No se ha encontrado nada raro en el mensaje: ni enlaces sospechosos, ni prisas, ni peticiones de datos.");
+  }
+  return { puntos: puntos, senales: senales, veredicto: veredicto, frase: frase, vacio: false };
+}
+
+// ---------- Conexión con la página ----------
+if (typeof document !== "undefined") {
+  var campo = document.getElementById("mensaje");
+  var resultado = document.getElementById("resultado");
+  var ayuda017 = document.getElementById("ayuda017");
+  var veredictoEl = document.getElementById("veredicto");
+  var fraseEl = document.getElementById("frase");
+  var puntosEl = document.getElementById("puntos");
+  var senalesEl = document.getElementById("senales");
+  var consejosEl = document.getElementById("consejos");
+
+  function mostrarResultado(r) {
+    resultado.className = "";
+    if (r.vacio) {
+      ayuda017.style.display = "none";
+      resultado.classList.add("cuidado");
+      veredictoEl.textContent = "Pega un mensaje";
+      fraseEl.textContent = "Primero pega el mensaje que te llegó.";
+      puntosEl.textContent = "";
+      senalesEl.innerHTML = "";
+      consejosEl.innerHTML = "";
+      var li0 = document.createElement("li");
+      li0.textContent = r.senales[0];
+      senalesEl.appendChild(li0);
+      resultado.style.display = "block";
+      resultado.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    resultado.classList.add(r.veredicto === "PELIGRO" ? "peligro" : r.veredicto === "CUIDADO" ? "cuidado" : "seguro");
+    // El botón del 017 solo aparece cuando hay peligro o dudas: PELIGRO o CUIDADO.
+    ayuda017.style.display = (r.veredicto === "PELIGRO" || r.veredicto === "CUIDADO") ? "block" : "none";
+    veredictoEl.textContent = r.veredicto;
+    fraseEl.textContent = r.frase;
+    puntosEl.textContent = "Riesgo: " + r.puntos + " de 10";
+    senalesEl.innerHTML = "";
+    r.senales.forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = "⚠️ " + s;
+      senalesEl.appendChild(li);
+    });
+    var consejos = r.veredicto === "PARECE SEGURO"
+      ? ["Si no esperabas este mensaje, no abras sus enlaces.", "Si tienes dudas, llama a la empresa por el número de su web oficial.", "Nunca des contraseñas ni códigos por mensaje."]
+      : ["No abras ningún enlace del mensaje.", "No contestes ni llames a los números que trae.", "Borra el mensaje y, si es de tu banco o de Correos, llama tú a la empresa por su número oficial."];
+    consejosEl.innerHTML = "";
+    consejos.forEach(function (c) {
+      var li = document.createElement("li");
+      li.textContent = c;
+      consejosEl.appendChild(li);
+    });
+    resultado.style.display = "block";
+    resultado.scrollIntoView({ behavior: "smooth" });
+  }
+
+  document.getElementById("btnComprobar").addEventListener("click", function () {
+    mostrarResultado(analizarMensaje(campo.value));
+  });
+
+  document.getElementById("btnPegar").addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (texto) {
+        if (texto) { campo.value = texto; campo.focus(); }
+        else { campo.focus(); campo.placeholder = "No había nada copiado. Copia primero el mensaje y vuelve a tocar PEGAR."; }
+      }).catch(function () {
+        campo.focus();
+        campo.placeholder = "No puedo pegar automáticamente. Mantén pulsado aquí y toca Pegar.";
+      });
+    } else {
+      campo.focus();
+      campo.placeholder = "Mantén pulsado aquí y toca Pegar.";
+    }
+  });
+
+  document.querySelectorAll("[data-ejemplo]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      campo.value = EJEMPLOS[btn.getAttribute("data-ejemplo")];
+      mostrarResultado(analizarMensaje(campo.value));
+    });
+  });
+
+  document.getElementById("btnLimpiar").addEventListener("click", function () {
+    campo.value = "";
+    resultado.style.display = "none";
+    campo.focus();
+  });
+
+  document.getElementById("btnWhatsapp").addEventListener("click", function () {
+    var texto = "¿Te ha llegado un mensaje raro? Compruébalo antes de abrir ningún enlace: https://nervi0z.github.io/comprueba-mensaje-estafa/ — Pega el mensaje, pulsa el botón verde y te dice si es una estafa. Gratis y sin registrarse.";
+    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+  });
+}
+
+// Exportar para pruebas en Node (no afecta al navegador).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { analizarMensaje: analizarMensaje, EJEMPLOS: EJEMPLOS };
+}
+</script>
+</body>
+</html>
