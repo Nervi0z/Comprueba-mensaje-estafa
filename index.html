@@ -90,6 +90,28 @@
   #consejos { text-align: left; margin: 18px 0 0; padding: 0; list-style: none; }
   #consejos li { font-size: 1.25rem; margin-bottom: 8px; }
   #consejos li::before { content: "✔ "; font-weight: bold; }
+  #enlaces { text-align: left; margin: 18px 0 0; padding: 0; list-style: none; }
+  #enlaces li {
+    background: #fff;
+    border: 3px solid #555;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    word-break: break-all;
+  }
+  #enlaces li.peligro { border-color: #c81e1e; }
+  #enlaces li.cuidado { border-color: #b7791f; }
+  #enlaces li.seguro { border-color: #0b7a3e; }
+  .enlace-titulo { font-size: 1.3rem; font-weight: bold; margin: 0 0 4px; }
+  .enlace-dominio { font-size: 1.25rem; margin: 0 0 8px; }
+  .enlace-motivos { font-size: 1.2rem; margin: 0 0 10px; }
+  .btn-enlace {
+    background: #0b3d91;
+    color: #fff;
+    font-size: 1.25rem;
+    min-height: 64px;
+    margin-top: 6px;
+  }
   #btnLimpiar { background: #e8e8e8; color: #111; border: 3px solid #555; }
   #btnWhatsapp { background: #25d366; color: #063; }
   #ayuda017 { display: none; margin-top: 22px; }
@@ -149,6 +171,9 @@
     <p id="frase"></p>
     <p id="puntos"></p>
     <ul id="senales"></ul>
+    <h2 id="titulo-enlaces" style="display:none; font-size:1.5rem; text-align:left; margin:22px 0 0;">🔗 Enlaces encontrados en el mensaje</h2>
+    <p id="nota-enlaces" style="display:none; text-align:left; font-size:1.2rem;">La herramienta lee los enlaces como texto y <strong>nunca los abre</strong>. Esto es lo que dice cada uno:</p>
+    <ul id="enlaces"></ul>
     <ul id="consejos"></ul>
     <div id="ayuda017">
       <a id="btn017" href="tel:017">📞 ¿TIENES DUDAS? LLAMA GRATIS AL 017</a>
@@ -241,6 +266,63 @@ function contiene(texto, palabra) {
   return texto.indexOf(palabra) !== -1;
 }
 
+// ---------- Análisis de un enlace concreto (solo como texto, sin abrirlo) ----------
+// Devuelve el dominio, una puntuación de 0 a 10 y los motivos en lenguaje claro.
+var PALABRAS_SOSPECHOSAS_DOMINIO = ["seguridad", "seguro", "verificar", "verificacion", "soporte", "ayuda", "login", "acceso", "actualizar", "confirmar", "urgente", "pago", "reembolso", "multa"];
+function analizarEnlace(enlace, textoMinusculas) {
+  var dominio = dominioDe(enlace);
+  var motivos = [];
+  var puntos = 0;
+  function suma(n, frase) { puntos += n; motivos.push(frase); }
+
+  if (/^http:\/\//i.test(enlace)) {
+    suma(2, "Empieza por http y no por https: no es una conexión segura.");
+  }
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(dominio)) {
+    suma(3, "Lleva números en vez de un nombre de web. Muy sospechoso.");
+  }
+  if (enlace.indexOf("@") !== -1) {
+    suma(2, "Tiene una @ dentro: es un truco para esconder la web verdadera.");
+  }
+  if (dominio.indexOf("xn--") !== -1) {
+    suma(2, "Usa caracteres raros disfrazados (xn--): intenta imitar una web real con letras parecidas.");
+  }
+  var acortado = ACORTADORES.some(function (a) { return dominio === a || dominio.endsWith("." + a); });
+  if (acortado) {
+    suma(2, "Es un enlace acortado: no se ve a dónde lleva de verdad.");
+  }
+  TLD_SOSPECHOSOS.forEach(function (tld) {
+    if (dominio.endsWith(tld.trim())) {
+      suma(1, "Termina en " + tld.trim() + ", una terminación muy usada en páginas falsas.");
+    }
+  });
+  var partes = dominio.split(".").length;
+  if (partes >= 4) {
+    suma(1, "Tiene muchos trozos (" + dominio + "): se usa para esconder el dominio real.");
+  }
+  if ((dominio.match(/-/g) || []).length >= 3) {
+    suma(1, "Tiene muchos guiones: los dominios falsos suelen encadenar palabras con guiones.");
+  }
+  var palabras = PALABRAS_SOSPECHOSAS_DOMINIO.filter(function (p) { return dominio.indexOf(p) !== -1; });
+  if (palabras.length) {
+    suma(1, "El dominio usa palabras de señuelo (" + palabras.slice(0, 2).join(", ") + "): intenta parecer oficial.");
+  }
+  MARCAS.forEach(function (marca) {
+    var menciona = marca.claves.some(function (c) { return textoMinusculas.indexOf(c) !== -1; });
+    if (!menciona) return;
+    var oficial = marca.oficiales.some(function (o) { return dominio === o || dominio.endsWith("." + o); });
+    if (!oficial) {
+      suma(3, "Dice ser de " + marca.nombre + ", pero este enlace NO lleva a su web oficial (" + marca.oficiales[0] + ").");
+    }
+  });
+  if (puntos > 10) puntos = 10;
+  var nivel = puntos >= 6 ? "PELIGROSO" : puntos >= 3 ? "SOSPECHOSO" : "SIN SEÑALES CLARAS";
+  if (!motivos.length) {
+    motivos.push("No se ven señales claras en este enlace, pero no lo abras si no esperabas el mensaje.");
+  }
+  return { enlace: enlace, dominio: dominio, puntos: puntos, nivel: nivel, motivos: motivos };
+}
+
 // ---------- Análisis (función pura, sin tocar la página) ----------
 function analizarMensaje(textoOriginal) {
   var texto = (textoOriginal || "").toLowerCase();
@@ -253,7 +335,7 @@ function analizarMensaje(textoOriginal) {
   }
 
   if (!texto.trim()) {
-    return { puntos: 0, senales: ["Pega primero el mensaje que te llegó."], vacio: true };
+    return { puntos: 0, senales: ["Pega primero el mensaje que te llegó."], vacio: true, enlaces: [] };
   }
 
   var enlaces = extraerEnlaces(textoOriginal);
@@ -366,7 +448,8 @@ function analizarMensaje(textoOriginal) {
   if (!senales.length) {
     senales.push("No se ha encontrado nada raro en el mensaje: ni enlaces sospechosos, ni prisas, ni peticiones de datos.");
   }
-  return { puntos: puntos, senales: senales, veredicto: veredicto, frase: frase, vacio: false };
+  var analisisEnlaces = enlaces.map(function (e) { return analizarEnlace(e, texto); });
+  return { puntos: puntos, senales: senales, veredicto: veredicto, frase: frase, vacio: false, enlaces: analisisEnlaces };
 }
 
 // ---------- Conexión con la página ----------
@@ -379,11 +462,51 @@ if (typeof document !== "undefined") {
   var puntosEl = document.getElementById("puntos");
   var senalesEl = document.getElementById("senales");
   var consejosEl = document.getElementById("consejos");
+  var tituloEnlacesEl = document.getElementById("titulo-enlaces");
+  var notaEnlacesEl = document.getElementById("nota-enlaces");
+  var enlacesEl = document.getElementById("enlaces");
+
+  function mostrarEnlaces(lista) {
+    enlacesEl.innerHTML = "";
+    if (!lista || !lista.length) {
+      tituloEnlacesEl.style.display = "none";
+      notaEnlacesEl.style.display = "none";
+      return;
+    }
+    tituloEnlacesEl.style.display = "block";
+    notaEnlacesEl.style.display = "block";
+    lista.forEach(function (a) {
+      var li = document.createElement("li");
+      li.className = a.nivel === "PELIGROSO" ? "peligro" : a.nivel === "SOSPECHOSO" ? "cuidado" : "seguro";
+      var titulo = document.createElement("p");
+      titulo.className = "enlace-titulo";
+      titulo.textContent = "🔗 " + a.nivel + " (" + a.puntos + " de 10)";
+      var dom = document.createElement("p");
+      dom.className = "enlace-dominio";
+      dom.textContent = "Web a la que lleva: " + a.dominio;
+      var mot = document.createElement("p");
+      mot.className = "enlace-motivos";
+      mot.textContent = a.motivos.join(" ");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-enlace";
+      btn.textContent = "🔍 COMPROBAR ESTE ENLACE EN DETALLE";
+      btn.addEventListener("click", function () {
+        window.open("https://nervi0z.github.io/Comprueba-enlace-phishing/?url=" + encodeURIComponent(a.enlace), "_blank");
+      });
+      li.appendChild(titulo);
+      li.appendChild(dom);
+      li.appendChild(mot);
+      li.appendChild(btn);
+      enlacesEl.appendChild(li);
+    });
+  }
 
   function mostrarResultado(r) {
     resultado.className = "";
     if (r.vacio) {
       ayuda017.style.display = "none";
+      mostrarEnlaces([]);
       resultado.classList.add("cuidado");
       veredictoEl.textContent = "Pega un mensaje";
       fraseEl.textContent = "Primero pega el mensaje que te llegó.";
@@ -397,6 +520,7 @@ if (typeof document !== "undefined") {
       resultado.scrollIntoView({ behavior: "smooth" });
       return;
     }
+    mostrarEnlaces(r.enlaces);
     resultado.classList.add(r.veredicto === "PELIGRO" ? "peligro" : r.veredicto === "CUIDADO" ? "cuidado" : "seguro");
     // El botón del 017 solo aparece cuando hay peligro o dudas: PELIGRO o CUIDADO.
     ayuda017.style.display = (r.veredicto === "PELIGRO" || r.veredicto === "CUIDADO") ? "block" : "none";
@@ -462,7 +586,7 @@ if (typeof document !== "undefined") {
 
 // Exportar para pruebas en Node (no afecta al navegador).
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { analizarMensaje: analizarMensaje, EJEMPLOS: EJEMPLOS };
+  module.exports = { analizarMensaje: analizarMensaje, analizarEnlace: analizarEnlace, EJEMPLOS: EJEMPLOS };
 }
 </script>
 </body>

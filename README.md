@@ -14,6 +14,10 @@ Solo tienes que copiar el mensaje entero, pegarlo en la herramienta y pulsar el 
 
 Además te explica cada señal que ha encontrado con una frase sencilla, por ejemplo: *"Este mensaje te mete prisa: eso es típico de estafa"*.
 
+## También comprueba los enlaces del mensaje
+
+Si el mensaje trae un enlace, la herramienta **lo comprueba sin abrirlo**: lo lee solo como texto y te muestra, en una tarjeta aparte, a qué web lleva de verdad, si es peligrosa o sospechosa y por qué (por ejemplo, si imita a Correos pero no lleva a correos.es, o si es un enlace acortado que esconde su destino). Cada enlace tiene además un botón **"Comprobar este enlace en detalle"**, que lo analiza a fondo en la herramienta hermana [Comprueba-enlace-phishing](https://nervi0z.github.io/Comprueba-enlace-phishing/). La herramienta **nunca abre el enlace**: abrirlo sería visitar la página de la estafa, y eso es justo lo que hay que evitar.
+
 ## Cómo se usa (paso a paso)
 
 1. Cuando te llegue un mensaje raro por WhatsApp, SMS o correo, **no abras ningún enlace** ni contestes.
