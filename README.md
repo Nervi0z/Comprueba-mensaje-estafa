@@ -28,7 +28,7 @@ Si el mensaje trae un enlace, la herramienta **lo comprueba sin abrirlo**: lo le
 
 ## Qué detecta
 
-- **Enlaces acortados** (bit.ly, tinyurl, t.co, etc.): no se ve a dónde llevan.
+- **Enlaces acortados** (bit.ly, tinyurl, t.co, u.to, etc.): no se ve a dónde llevan. También detecta enlaces que vienen pelados, sin `https://`, como `u.to/0T6qIg`, que es como llegan casi todas las estafas por SMS.
 - **Enlaces sin seguridad** (http en vez de https).
 - **Enlaces con números en vez de nombre de web** o con una `@` dentro: trucos para esconder la web verdadera.
 - **Terminaciones de web raras** (.xyz, .top, .click, .ru, etc.).
