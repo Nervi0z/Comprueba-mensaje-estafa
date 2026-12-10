@@ -153,7 +153,7 @@
 "use strict";
 
 // ---------- Datos ----------
-var ACORTADORES = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "cutt.ly", "rb.gy", "rebrand.ly", "s.id", "shorturl.at", "shorte.st", "buff.ly", "t.ly", "tiny.cc"];
+var ACORTADORES = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "cutt.ly", "rb.gy", "rebrand.ly", "s.id", "shorturl.at", "shorte.st", "buff.ly", "t.ly", "tiny.cc", "u.to", "v.gd", "x.co", "tr.im", "adf.ly", "bc.vc", "soo.gd", "gg.gg", "qr.ae", "tny.im", "urlz.fr", "lc.cx", "shrtco.de"];
 var TLD_SOSPECHOSOS = [".xyz", ".top", ".click", ".ru", ".tk", ".ml", ".gq", ".cf", ".buzz", ".online", ".site", ".fun"];
 // Marcas conocidas y sus webs oficiales. Si el mensaje dice ser de una marca
 // pero el enlace no lleva a su web oficial, es una señal muy grave.
@@ -181,6 +181,7 @@ var MARCAS = [
 var PALABRAS_URGENCIA = [
   "urgente", "inmediatamente", "ahora mismo", "caduca", "caducará", "caducara",
   "bloqueada", "bloqueado", "bloquear", "suspendida", "suspendido", "suspender",
+  "desactivada", "desactivado", "desactivar", "sera desactivada", "será desactivada",
   "multa", "reembolso", "verifica ahora", "verificar ahora", "acción requerida",
   "accion requerida", "último aviso", "ultimo aviso", "24 horas", "48 horas",
   "de lo contrario", "perderás", "perderas", "cuenta será cerrada", "cuenta sera cerrada",
@@ -189,7 +190,8 @@ var PALABRAS_URGENCIA = [
 ];
 var PETICIONES_DATOS = [
   "contraseña", "contrasena", "pin", "código de verificación", "codigo de verificacion",
-  "verifica tu cuenta", "verifica tu identidad", "código sms", "tarjeta", "número de tarjeta", "numero de tarjeta", "cuenta bancaria",
+  "verifica tu cuenta", "verifica tu identidad", "código sms", "número de tarjeta", "numero de tarjeta", "cuenta bancaria",
+  "actualiza", "actualizar", "actualice", "nuevo sistema de seguridad", "sistema de seguridad", "verifica tu tarjeta", "actualiza tu tarjeta",
   "iban", "dni", "introduce tus datos", "facilita tus datos", "confirma tus datos",
   "actualiza tus datos", "verifica tu identidad", "haz clic aquí", "haz click aqui",
   "pulsa aquí", "pulsa aqui", "paga ahora", "paga aquí", "paga aqui", "pagar",
@@ -199,14 +201,30 @@ var PETICIONES_DATOS = [
 var FALTAS_TIPICAS = [
   "verifice su cuenta", "su cuenta sera", "estimado cliente,", "atencion:",
   "atención:", "debe de verificar", "haga clic en el siguiente enlace",
-  "su paquete esta", "su paquete está retenido", "pago fallido"
+  "su paquete esta", "su paquete está retenido", "pago fallido",
+  "su tarjeta sera", "su tarjeta será", "sera desactivada", "será desactivada"
 ];
 
 // ---------- Utilidades ----------
 function extraerEnlaces(texto) {
   var encontrados = texto.match(/https?:\/\/[^\s<>"')]+/gi) || [];
   var conWww = texto.match(/(?:^|[\s("'])((?:www\.)[a-z0-9-]+\.[a-z]{2,}[^\s<>"')]*)/gi) || [];
-  return encontrados.concat(conWww.map(function (m) { return m.trim(); }));
+  var lista = encontrados.concat(conWww.map(function (m) { return m.trim(); }));
+  // Enlaces sin https:// ni www., como "u.to/0T6qIg": las estafas por SMS casi
+  // siempre traen el enlace así, pelado. Se detecta un dominio con ruta.
+  var pelados = texto.match(/[a-z0-9-]+\.[a-z]{2,}(?:\/[^\s<>"')]+)?/gi) || [];
+  pelados.forEach(function (candidato) {
+    var dom = dominioDe(candidato);
+    var esAcortador = ACORTADORES.some(function (a) { return dom === a || dom.endsWith("." + a); });
+    var tieneRuta = candidato.indexOf("/") !== -1;
+    var yaEsta = lista.some(function (e) { return e.toLowerCase().indexOf(dom) !== -1; });
+    // Solo se acepta si es un acortador conocido o trae ruta (código de seguimiento):
+    // así no se confunden palabras con punto como "salud." o fechas como 23/08/2026.
+    if (!yaEsta && (esAcortador || tieneRuta)) {
+      lista.push(candidato);
+    }
+  });
+  return lista;
 }
 function dominioDe(enlace) {
   var limpio = enlace.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
@@ -239,7 +257,7 @@ function analizarEnlace(enlace, textoMinusculas) {
   }
   var acortado = ACORTADORES.some(function (a) { return dominio === a || dominio.endsWith("." + a); });
   if (acortado) {
-    suma(2, "Es un enlace acortado: no se ve a dónde lleva de verdad.");
+    suma(3, "Es un enlace acortado: no se ve a dónde lleva de verdad.");
   }
   TLD_SOSPECHOSOS.forEach(function (tld) {
     if (dominio.endsWith(tld.trim())) {
