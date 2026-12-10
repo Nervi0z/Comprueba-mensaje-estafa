@@ -19,16 +19,6 @@
   header { text-align: center; padding: 12px 0 4px; }
   h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
   .sub { font-size: 1.25rem; margin: 0 0 8px; }
-  .aviso {
-    background: #fff3cd;
-    border: 3px solid #d9a400;
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 1.25rem;
-    font-weight: bold;
-    text-align: center;
-    margin: 16px 0;
-  }
   label { display: block; font-size: 1.3rem; font-weight: bold; margin: 18px 0 8px; }
   textarea {
     width: 100%;
@@ -59,15 +49,6 @@
   #btnPegar { background: #e8e8e8; color: #111; border: 3px solid #555; }
   #btnComprobar { background: #0b7a3e; color: #fff; font-size: 1.7rem; min-height: 96px; }
   #btnComprobar:active { background: #095c2f; }
-  .ejemplos { margin-top: 22px; }
-  .ejemplos p { font-size: 1.2rem; font-weight: bold; margin: 0 0 6px; }
-  .ejemplos button {
-    background: #fff;
-    color: #0b3d91;
-    border: 3px solid #0b3d91;
-    font-size: 1.2rem;
-    min-height: 64px;
-  }
   #resultado { display: none; margin-top: 26px; border-radius: 18px; padding: 22px 18px; text-align: center; }
   #resultado.peligro { display: block; background: #fde8e8; border: 4px solid #c81e1e; }
   #resultado.cuidado { display: block; background: #fff4d6; border: 4px solid #b7791f; }
@@ -113,7 +94,6 @@
     margin-top: 6px;
   }
   #btnLimpiar { background: #e8e8e8; color: #111; border: 3px solid #555; }
-  #btnWhatsapp { background: #25d366; color: #063; }
   #ayuda017 { display: none; margin-top: 22px; }
   #btn017 {
     display: block;
@@ -129,17 +109,6 @@
   }
   #btn017:focus { outline: 4px solid #111; outline-offset: 2px; }
   #ayuda017 p { font-size: 1.3rem; font-weight: bold; margin: 12px 0 0; }
-  #btn017pie {
-    display: inline-block;
-    background: #0b3d91;
-    color: #fff;
-    font-size: 1.25rem;
-    font-weight: bold;
-    text-decoration: none;
-    border-radius: 12px;
-    padding: 14px 20px;
-    margin-top: 6px;
-  }
   footer { text-align: center; font-size: 1.1rem; color: #333; margin-top: 28px; }
   footer p { margin: 6px 0; }
 </style>
@@ -151,20 +120,11 @@
     <p class="sub">Pega el mensaje sospechoso y compruébalo <strong>antes de abrir ningún enlace</strong>.</p>
   </header>
 
-  <div class="aviso">⚠️ Nunca abras los enlaces de un mensaje sospechoso. Primero pégalo aquí y compruébalo.</div>
-
   <label for="mensaje">Pega aquí el mensaje entero, tal como te llegó</label>
   <textarea id="mensaje" placeholder="Pega aquí el mensaje entero, tal como te llegó"></textarea>
 
   <button id="btnPegar" type="button">📋 PEGAR EL MENSAJE</button>
   <button id="btnComprobar" type="button">COMPROBAR SI ES UNA ESTAFA</button>
-
-  <div class="ejemplos">
-    <p>¿Quieres probar? Toca un ejemplo:</p>
-    <button type="button" data-ejemplo="paqueteria">📦 Ejemplo: mensaje de paquetería</button>
-    <button type="button" data-ejemplo="banco">🏦 Ejemplo: mensaje de un banco</button>
-    <button type="button" data-ejemplo="legitimo">✅ Ejemplo: mensaje normal y seguro</button>
-  </div>
 
   <section id="resultado" aria-live="polite">
     <p id="veredicto"></p>
@@ -182,14 +142,9 @@
   </section>
 
   <button id="btnLimpiar" type="button">🗑️ BORRAR Y EMPEZAR DE NUEVO</button>
-  <button id="btnWhatsapp" type="button">💬 COMPARTIR POR WHATSAPP</button>
 
   <footer>
-    <p><strong>Todo se analiza en tu móvil o en tu ordenador.</strong></p>
-    <p>Nada de lo que pegas se envía a ningún servidor. Esta herramienta nunca abre los enlaces: solo los lee como texto.</p>
-    <p>¿Tienes dudas con un mensaje? <a id="btn017pie" href="tel:017">📞 Llama gratis al 017</a></p>
-    <p>Línea de ayuda en ciberseguridad del INCIBE. Gratis y confidencial, todos los días de 8:00 a 23:00.</p>
-    <p>Hecha por Miguel Alameda (Nervi0z).</p>
+    <p>Todo se analiza en tu móvil. Nada se envía a ningún servidor.</p>
   </footer>
 </main>
 
@@ -245,12 +200,6 @@ var FALTAS_TIPICAS = [
   "atención:", "debe de verificar", "haga clic en el siguiente enlace",
   "su paquete esta", "su paquete está retenido", "pago fallido"
 ];
-
-var EJEMPLOS = {
-  paqueteria: "Correos: Su paquete no ha podido ser entregado. Debe pagar 1,99€ de gastos de envío en las próximas 24 horas o será devuelto. Verifique ahora en http://correos-envio-seguro.xyz/entrega?id=88412",
-  banco: "BBVA: Su cuenta ha sido bloqueada por seguridad. Debe verificar su identidad inmediatamente o su cuenta será cerrada. Introduzca sus datos y su contraseña en https://bbva-seguridad-online.top/verificar",
-  legitimo: "Hola, te recordamos tu cita con el médico el jueves 18 de diciembre a las 10:30 en el centro de salud. Si no puedes venir, llama al centro para cambiarla. Un saludo."
-};
 
 // ---------- Utilidades ----------
 function extraerEnlaces(texto) {
@@ -565,28 +514,16 @@ if (typeof document !== "undefined") {
     }
   });
 
-  document.querySelectorAll("[data-ejemplo]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      campo.value = EJEMPLOS[btn.getAttribute("data-ejemplo")];
-      mostrarResultado(analizarMensaje(campo.value));
-    });
-  });
-
   document.getElementById("btnLimpiar").addEventListener("click", function () {
     campo.value = "";
     resultado.style.display = "none";
     campo.focus();
   });
-
-  document.getElementById("btnWhatsapp").addEventListener("click", function () {
-    var texto = "¿Te ha llegado un mensaje raro? Compruébalo antes de abrir ningún enlace: https://nervi0z.github.io/comprueba-mensaje-estafa/ — Pega el mensaje, pulsa el botón verde y te dice si es una estafa. Gratis y sin registrarse.";
-    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
-  });
 }
 
 // Exportar para pruebas en Node (no afecta al navegador).
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { analizarMensaje: analizarMensaje, analizarEnlace: analizarEnlace, EJEMPLOS: EJEMPLOS };
+  module.exports = { analizarMensaje: analizarMensaje, analizarEnlace: analizarEnlace };
 }
 </script>
 </body>

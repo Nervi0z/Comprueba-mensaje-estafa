@@ -40,14 +40,6 @@ Si el mensaje trae un enlace, la herramienta **lo comprueba sin abrirlo**: lo le
 
 Cada señal suma puntos de riesgo del 0 al 10. A partir de 6 es PELIGRO y a partir de 3 es CUIDADO.
 
-## Probarla con ejemplos
-
-La página trae tres botones de ejemplo para probar con un toque:
-
-1. 📦 **Mensaje de paquetería** — una estafa típica de Correos.
-2. 🏦 **Mensaje de un banco** — un banco falso que pide la contraseña.
-3. ✅ **Mensaje normal y seguro** — un recordatorio de cita médica sin nada raro.
-
 ## ¿Tienes dudas? Llama gratis al 017
 
 Si el resultado es **PELIGRO** o **CUIDADO**, o tienes cualquier duda, la herramienta muestra un botón enorme **"¿TIENES DUDAS? LLAMA GRATIS AL 017"**. Al pulsarlo marca directamente al 017.
@@ -55,10 +47,6 @@ Si el resultado es **PELIGRO** o **CUIDADO**, o tienes cualquier duda, la herram
 Es la **línea de ayuda en ciberseguridad del INCIBE. Gratis y confidencial, todos los días de 8:00 a 23:00. Te ayudan con cualquier duda.**
 
 Ese botón también está siempre visible, más pequeño, al pie de la página.
-
-## Compartirla por WhatsApp
-
-La herramienta tiene un botón grande **COMPARTIR POR WHATSAPP** que abre WhatsApp con el enlace listo para enviar a tus contactos y grupos. Así la puede usar toda la familia.
 
 ## Privacidad y seguridad
 
